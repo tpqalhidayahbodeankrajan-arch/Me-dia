@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Video Interaktif — Tombol Navigasi</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh}
+    .container{position:relative;max-width:960px;width:100%}
+    video{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+    .controls-overlay{position:absolute;right:18px;top:18px;display:flex;flex-direction:column;gap:8px}
+    .btn{background:rgba(255,255,255,0.12);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,0.08);color:#fff;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+    .btn:hover{background:rgba(255,255,255,0.18)}
+    .bottom-controls{position:absolute;left:18px;bottom:18px;display:flex;gap:8px}
+    .timestamp{font-size:13px;opacity:.9}
+    .share{position:absolute;left:18px;top:18px;background:rgba(0,0,0,0.45);padding:6px 10px;border-radius:8px}
+    .note{font-size:13px;margin-top:12px;color:#ddd}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Ganti nama file video berikut jika berbeda. Taruh video dalam folder yang sama dengan file HTML. -->
+    <video id="player" controls preload="metadata" crossorigin="anonymous">
+      <source src="STRUKTUR TUMBUHAN FASE C KELAS 5.mp4" type="video/mp4">
+      Browser Anda tidak mendukung tag video.
+    </video>
+
+    <div class="controls-overlay" aria-hidden="false">
+      <!-- Tombol navigasi: edit atau tambah sesuai kebutuhan. Data-time dalam detik -->
+      <button class="btn nav-btn" data-time="0">Mulai</button>
+      <button class="btn nav-btn" data-time="15">Bagian 1</button>
+      <button class="btn nav-btn" data-time="45">Bagian 2</button>
+      <button class="btn nav-btn" data-time="90">Ringkasan</button>
+      <button class="btn" id="playpause">Play/Pause</button>
+    </div>
+
+    <div class="bottom-controls">
+      <div class="share">Keyboard: ←  |  →  untuk mundur/maju 5 detik</div>
+    </div>
+
+  </div>
+
+  <script>
+    const video = document.getElementById('player');
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const playpause = document.getElementById('playpause');
+
+    // Pastikan audio & animasi tetap (kita tidak memodifikasi file video)
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = Number(btn.dataset.time) || 0;
+        // setting currentTime mempertahankan audio & visual
+        video.currentTime = t;
+        video.play();
+      });
+    });
+
+    playpause.addEventListener('click', () => {
+      if (video.paused) video.play(); else video.pause();
+    });
+
+    // Keyboard shortcuts: panah kanan/left untuk 5 detik, space untuk play/pause
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'ArrowRight') { video.currentTime = Math.min(video.duration || 0, video.currentTime + 5); }
+      if (e.code === 'ArrowLeft') { video.currentTime = Math.max(0, video.currentTime - 5); }
+      if (e.code === 'Space') { e.preventDefault(); if (video.paused) video.play(); else video.pause(); }
+    });
+
+    // Jika Anda ingin membuat tombol yang menuju URL lain (https), tambahkan atribut data-link pada tombol
+    // Contoh: <button class="btn" data-link="https://example.com">Buka Sumber</button>
+    document.querySelectorAll('.btn[data-link]').forEach(b => {
+      b.addEventListener('click', () => window.open(b.dataset.link, '_blank'));
+    });
+
+    // Safety: tunggu metadata supaya durasi bisa dibaca bila ingin membuat progress-aware UI
+    video.addEventListener('loadedmetadata', () => {
+      console.log('Durasi video:', video.duration);
+    });
+  </script>
+</body>
+</html>
